@@ -1,0 +1,18 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: myconfigmapv1.0
+  namespace: prod
+data:
+  config.json: |
+    {
+      "environment": "prod",
+      "apiBaseUrl": "{{ .Values.runtime.apiBaseUrl }}",
+      "auth": {
+        "enabled": true,
+        "authority": "{{ .Values.runtime.keycloak.url }}",
+        "realm": "{{ .Values.runtime.keycloak.realm }}",
+        "clientId": "{{ .Values.runtime.keycloak.clientId }}"
+      },
+      "CUSTOM_HEADER": "🚀 RUNTIME CONFIG ACTIVE - PROD.. THIS IS THE DYNAMIC PROD HEADER!!"
+    }

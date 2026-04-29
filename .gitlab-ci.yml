@@ -1,0 +1,39 @@
+stages:
+  - validate
+  - deploy
+
+validate:
+  stage: validate
+  tags:
+    - ui
+  image:
+    name: alpine/helm:3.13.3
+    entrypoint: [""]
+  script:
+    - echo "🔍 Validating Helm chart for PROD..."
+    - helm lint helm/dashboard
+    - helm template prod-check helm/dashboard --namespace prod
+
+
+deploy:
+  stage: deploy
+  tags:
+    - ui
+  image:
+    name: alpine/helm:3.13.3
+    entrypoint: [""]
+  when: manual
+  only:
+    - main
+  script:
+    - echo "$KUBECONFIG_BASE64" | base64 -d > kubeconfig
+    - export KUBECONFIG="$PWD/kubeconfig"
+
+    - helm dependency update helm/dashboard
+
+    - |
+      echo "🚀 Deploying PROD to Kubernetes..."
+      helm upgrade --install ui-app-prod helm/dashboard \
+        --values helm/dashboard/values.yaml \
+        --namespace prod \
+        --create-namespace

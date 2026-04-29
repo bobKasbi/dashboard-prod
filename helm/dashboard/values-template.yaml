@@ -1,0 +1,15 @@
+service:
+  type: ClusterIP
+  port: 80
+
+image:
+  repository: "{{ .Values.image.repository }}"
+  tag: "{{ .Values.image.tag }}"
+  pullPolicy: IfNotPresent
+
+runtime:
+  apiBaseUrl: "https://api.dashboard.example.com/api"
+  keycloak:
+    url: "https://keycloak.example.com"
+    realm: "example-realm"
+    clientId: "example-client"

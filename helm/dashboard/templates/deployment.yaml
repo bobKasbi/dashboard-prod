@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashboard-prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dashboard-prod
+  template:
+    metadata:
+      labels:
+        app: dashboard-prod
+      annotations:
+        redeploy-timestamp: {{ now | quote }}
+    spec:
+      imagePullSecrets:
+        - name: gitlab-registry-auth
+      containers:
+        - name: dashboard-prod
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 80
+          volumeMounts:
+          - name: runtime-config
+            mountPath: /usr/share/nginx/html/assets/config/config.json
+            subPath: config.json
+      volumes:
+        - name: runtime-config
+          configMap:
+            name: myconfigmapv1.0
